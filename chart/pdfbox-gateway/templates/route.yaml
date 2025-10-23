@@ -1,0 +1,17 @@
+{{- if and .Values.openshift.route.enabled (eq .Capabilities.APIVersions.Has "route.openshift.io/v1") }}
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: {{ include "pdfbox-gateway.fullname" . }}
+spec:
+  to:
+    kind: Service
+    name: {{ include "pdfbox-gateway.fullname" . }}
+  port:
+    targetPort: http
+  {{- if .Values.openshift.route.host }}
+  host: {{ .Values.openshift.route.host }}
+  {{- end }}
+  tls:
+    termination: {{ .Values.openshift.route.tlsTermination }}
+{{- end }}

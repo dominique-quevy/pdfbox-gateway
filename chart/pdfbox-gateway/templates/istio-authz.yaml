@@ -1,0 +1,21 @@
+{{- if and .Values.mesh.enabled (or .Values.mesh.oidc.tenantId .Values.mesh.oidc.issuer) }}
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: scopes-policy
+  namespace: {{ .Release.Namespace }}
+spec:
+  rules:
+    - to:
+        - operation:
+            methods: ["GET","HEAD"]
+      when:
+        - key: request.auth.claims[scp]
+          values: {{ toJson .Values.mesh.oidc.requiredScopes | nindent 10 }}
+    - to:
+        - operation:
+            methods: ["POST","PUT","PATCH","DELETE"]
+      when:
+        - key: request.auth.claims[scp]
+          values: {{ toJson .Values.mesh.oidc.requiredScopes | nindent 10 }}
+{{- end }}

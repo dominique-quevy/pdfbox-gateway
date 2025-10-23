@@ -1,0 +1,8 @@
+1. Application name: {{ include "pdfbox-gateway.fullname" . }}
+2. Namespace       : {{ .Release.Namespace }}
+3. Service         : {{ include "pdfbox-gateway.fullname" . }} (port {{ .Values.service.port }})
+
+If openshift.route.enabled=true, an OpenShift Route was created.
+If mesh.enabled=true and namespaceMtlsStrict=true, mTLS STRICT is enforced by PeerAuthentication.
+
+Staging OIDC in mesh: RequestAuthentication + AuthorizationPolicy are applied in {{ .Release.Namespace }}.

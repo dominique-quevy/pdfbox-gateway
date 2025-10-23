@@ -1,0 +1,34 @@
+Tu peux tout surcharger à l’install avec --set ou un fichier -f myvalues.yaml.
+•	Registry privé (image)
+o	Valeur par défaut que je place dans values.yaml : 
+image:
+  repository: registry.mycorp.local/ict/pdfbox-gateway
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+o	Pour changer à l’installation : 
+helm upgrade --install pdfbox chart/pdfbox-gateway \
+  -n pdf \
+  --create-namespace \
+  --set image.repository=harbor.mycorp.local/dev/pdfbox-gateway \
+  --set image.tag=1.0.3
+•	Namespace cible
+o	Pas besoin de le coder en dur dans les manifests : Helm utilisera le namespace passé à -n.
+o	Tous les objets Istio (PeerAuthentication/AuthorizationPolicy/RequestAuthentication) utiliseront .Release.Namespace.
+•	OIDC Entra ID (Azure AD)
+o	Dans values-staging.yaml, je centralise : 
+mesh:
+  oidc:
+    tenantId: "<ton-tenant-id-entra>"   # ex: 11111111-2222-3333-4444-555555555555
+    issuer: "https://login.microsoftonline.com/<tenant-id>/v2.0"
+    jwksUri: "https://login.microsoftonline.com/<tenant-id>/discovery/v2.0/keys"
+    requiredScopes:
+      - "api.read"
+      - "api.write"
+o	Tu peux ne renseigner que tenantId, et les templates construiront issuer/jwksUri si laissés vides (je gère les deux cas).
+o	Exemple installation : 
+TENANT="11111111-2222-3333-4444-555555555555"
+helm upgrade --install pdfbox chart/pdfbox-gateway \
+  -n pdf \
+  --create-namespace \
+  -f chart/pdfbox-gateway/values-staging.yaml \
+  --set mesh.oidc.tenantId=$TENANT

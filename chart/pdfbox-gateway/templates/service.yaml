@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "pdfbox-gateway.fullname" . }}
+  labels:
+    app.kubernetes.io/name: {{ include "pdfbox-gateway.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  type: {{ .Values.service.type }}
+  selector:
+    app.kubernetes.io/name: {{ include "pdfbox-gateway.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: 8080
+    - name: mgmt
+      port: {{ .Values.service.mgmtPort }}
+      targetPort: 8081

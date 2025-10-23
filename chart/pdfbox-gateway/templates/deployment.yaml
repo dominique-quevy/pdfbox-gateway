@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "pdfbox-gateway.fullname" . }}
+  labels:
+    app.kubernetes.io/name: {{ include "pdfbox-gateway.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "pdfbox-gateway.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "pdfbox-gateway.name" . }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+      annotations:
+        {{- if .Values.podAnnotations }}
+        {{- toYaml .Values.podAnnotations | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "pdfbox-gateway.serviceAccountName" . }}
+      containers:
+        - name: app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: JAVATOOLOPTIONS
+              value: "{{ .Values.javaOpts }}"
+            - name: SPRINGPROFILESACTIVE
+              value: "{{ .Values.env.SPRINGPROFILESACTIVE }}"
+            - name: SECURITYENABLED
+              value: "{{ .Values.env.SECURITYENABLED }}"
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: mgmt
+              containerPort: 8081
+          {{- if .Values.probes.enabled }}
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.probes.path }}
+              port: mgmt
+            initialDelaySeconds: {{ .Values.probes.initialDelaySeconds }}
+            periodSeconds: {{ .Values.probes.periodSeconds }}
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.probes.path }}
+              port: mgmt
+            initialDelaySeconds: {{ .Values.probes.initialDelaySeconds }}
+            periodSeconds: {{ .Values.probes.periodSeconds }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            {{- if and .Values.tls.keystore.enabled .Values.tls.keystore.secretName }}
+            - name: keystore
+              mountPath: /opt/certs/keystore
+              readOnly: true
+            {{- end }}
+            {{- if and .Values.tls.truststore.enabled .Values.tls.truststore.secretName }}
+            - name: truststore
+              mountPath: /opt/certs/truststore
+              readOnly: true
+            {{- end }}
+      volumes:
+        {{- if and .Values.tls.keystore.enabled .Values.tls.keystore.secretName }}
+        - name: keystore
+          secret:
+            secretName: {{ .Values.tls.keystore.secretName }}
+        {{- end }}
+        {{- if and .Values.tls.truststore.enabled .Values.tls.truststore.secretName }}
+        - name: truststore
+          secret:
+            secretName: {{ .Values.tls.truststore.secretName }}
+        {{- end }}

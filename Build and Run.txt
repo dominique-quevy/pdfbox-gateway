@@ -1,0 +1,10 @@
+# Build et tests
+mvn clean verify
+
+# Lancer l'app
+mvn spring-boot:run
+# Health:
+# curl http://localhost:8080/actuator/health     (proxied vers 8081 si besoin)
+# curl http://localhost:8080/actuator/health/liveness
+# curl http://localhost:8080/actuator/health/readiness
+``

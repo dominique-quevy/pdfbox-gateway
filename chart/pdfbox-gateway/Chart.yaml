@@ -1,0 +1,7 @@
+apiVersion: v2
+name: pdfbox-gateway
+description: "Spring Boot + Apache PDFBox gateway for PDF operations, with OSSM/Istio policies"
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+``

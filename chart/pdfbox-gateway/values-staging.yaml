@@ -1,0 +1,36 @@
+replicaCount: 1
+
+image:
+  repository: registry.mycorp.local/ict/pdfbox-gateway
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+env:
+  SPRINGPROFILESACTIVE: "staging"
+  SECURITY_ENABLED: "false"  # Auth côté Mesh (RequestAuthentication/AuthorizationPolicy)
+
+mesh:
+  enabled: true
+  enableAutoMtls: true
+  namespaceMtlsStrict: true
+  oidc:
+    # Renseigne au choix "tenantId" ou explicitement "issuer"/"jwksUri"
+    tenantId: "<ton-tenant-id-entra>"
+    issuer: ""     # si vide & tenantId non vide -> construit auto: https://login.microsoftonline.com/<tenant>/v2.0
+    jwksUri: ""    # idem -> https://login.microsoftonline.com/<tenant>/discovery/v2.0/keys
+    requiredScopes:
+      - "api.read"
+      - "api.write"
+
+openshift:
+  route:
+    enabled: false   # en staging, on peut exposer via Istio Gateway (pas nécessaire ici)
+
+probes:
+  enabled: true
+  path: /actuator/health
+  initialDelaySeconds: 10
+  periodSeconds: 10
+
+javaOpts: "-Xms256m -Xmx512m"
+``

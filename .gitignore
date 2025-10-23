@@ -1,0 +1,28 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/maven-wrapper.properties
+.mvn/wrapper/MavenWrapperDownloader.java
+
+# IDE
+.idea/
+.iml
+.project
+.classpath
+.settings/
+.vscode/
+
+# OS
+.DSStore
+Thumbs.db
+
+# Logs
+.log
+.log.
+
+# Build outputs
+.jar
+.war
+
+# Node/k6 temp
+nodemodules/

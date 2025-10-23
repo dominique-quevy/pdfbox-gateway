@@ -1,0 +1,12 @@
+{{- if and .Values.mesh.enabled (not .Values.mesh.enableAutoMtls) }}
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: enable-mtls
+  namespace: {{ .Release.Namespace }}
+spec:
+  host: "*.{{ .Release.Namespace }}.svc.cluster.local"
+  trafficPolicy:
+    tls:
+      mode: ISTIO_MUTUAL
+{{- end }}

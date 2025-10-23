@@ -1,0 +1,16 @@
+Commandes d’installation (exemples)
+•	Staging (mesh + OIDC Entra ID + STRICT) :
+TENANT="11111111-2222-3333-4444-555555555555"
+helm upgrade --install pdfbox chart/pdfbox-gateway \
+  -n pdf --create-namespace \
+  -f chart/pdfbox-gateway/values-staging.yaml \
+  --set image.repository=harbor.mycorp.local/dev/pdfbox-gateway \
+  --set image.tag=1.0.3 \
+  --set mesh.oidc.tenantId=$TENANT
+•	Prod (auth dans l’app, Route OpenShift activée) :
+helm upgrade --install pdfbox chart/pdfbox-gateway \
+  -n pdf \
+  --set openshift.route.enabled=true \
+  --set openshift.route.host=pdfbox.apps.ocp.mydomain \
+  --set image.repository=harbor.mycorp.local/prod/pdfbox-gateway \
+  --set image.tag=1.0.3

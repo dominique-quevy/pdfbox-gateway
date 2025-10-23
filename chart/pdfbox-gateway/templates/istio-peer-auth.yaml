@@ -1,0 +1,10 @@
+{{- if and .Values.mesh.enabled .Values.mesh.namespaceMtlsStrict }}
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: {{ .Release.Namespace }}
+spec:
+  mtls:
+    mode: STRICT
+{{- end }}

@@ -1,0 +1,58 @@
+replicaCount: 2
+
+image:
+  repository: registry.mycorp.local/ict/pdfbox-gateway
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []  # ex: [{name: regcred}]
+
+podAnnotations:
+  sidecar.istio.io/inject: "true"   # injection sidecar recommandée
+
+serviceAccount:
+  create: true
+  name: ""
+
+resources: {}   # à adapter si besoin
+
+service:
+  type: ClusterIP
+  port: 80        # maps to app port 8080
+  mgmtPort: 81    # maps to actuator 8081
+
+env:
+  SPRINGPROFILESACTIVE: "prod"
+  SECURITY_ENABLED: "true"       # Auth dans l'app en prod si tu veux (sinon mesh)
+
+tls:
+  useSslBundle: true
+  keystore:
+    secretName: tls-keystore     # si tu veux injecter un keystore pour TLS applicatif (non mesh)
+    passwordKey: password
+    enabled: false
+  truststore:
+    secretName: tls-truststore
+    passwordKey: password
+    enabled: false
+
+openshift:
+  route:
+    enabled: true
+    host: ""          # ex: pdfbox.apps.mycluster.local (sinon généré)
+    tlsTermination: edge  # edge | reencrypt | passthrough
+
+mesh:
+  enabled: false
+  enableAutoMtls: true
+  namespaceMtlsStrict: false
+
+# readiness/liveness
+probes:
+  enabled: true
+  path: /actuator/health
+  initialDelaySeconds: 10
+  periodSeconds: 10
+
+# JVM options
+javaOpts: "-Xms256m -Xmx512m"

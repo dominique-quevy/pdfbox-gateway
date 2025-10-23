@@ -1,0 +1,11 @@
+{{- if and .Values.mesh.enabled (or .Values.mesh.oidc.tenantId .Values.mesh.oidc.issuer) }}
+apiVersion: security.istio.io/v1
+kind: RequestAuthentication
+metadata:
+  name: oidc
+  namespace: {{ .Release.Namespace }}
+spec:
+  jwtRules:
+    - issuer: "{{ include "pdfbox-gateway.oidc.issuer" . }}"
+      jwksUri: "{{ include "pdfbox-gateway.oidc.jwks" . }}"
+{{- end }}
